@@ -99,8 +99,8 @@ const sorted = s => s.brands.sort((a, b) => a.booth.localeCompare(b.booth));
 async function give(another){
   const s = await call("status"), m = mine(s);
   if (m && s.mine.includes(m.no) && another !== true) return ticket(m, s);
-  if (s.phase !== "收件") return box("交換禮物登記", {"未開始":"今天 13:00 開始收禮物，15:00 截止。", "非活動日":"交換禮物在 12/25–27 每天 13:00–15:00 收件。"}[s.phase] || "今天的收件已在 15:00 截止。有登記的朋友，17:00–18:00 記得來抽禮物。");
-  form({title:"交換禮物登記", intro:`12/${esc(s.day)} 場，15:00 截止。三天限參加一次，沒有出攤也可以參加。`, list:sorted(s), button:"領取禮物編號",
+  if (s.phase !== "收件") return box("交換禮物登記", {"未開始":"今天 12:00 開始收禮物，17:00 截止。", "非活動日":"交換禮物在 12/25–27 每天 12:00–17:00 收件。"}[s.phase] || "今天的收件已截止。有登記的朋友，17:00–21:00 記得來抽禮物。");
+  form({title:"交換禮物登記", intro:`12/${esc(s.day)} 場，17:00 截止。三天限參加一次，沒有出攤也可以參加。`, list:sorted(s), button:"領取禮物編號",
     submit: async b => {
       const r = await call("register", ident(b)), m = {...ident(b), no:r.no, name:r.name};
       mem.set(mineKey(s), JSON.stringify(m)); ticket(m, s);
@@ -109,7 +109,7 @@ async function give(another){
 function ticket(m, s){
   main.innerHTML = `<h1>登記完成</h1><div class="ticket"><p>你的禮物編號</p><span class="n">${esc(m.no)}</span><p class="who">${esc(m.name)}</p></div>
     <p><strong>請把這個畫面給工作人員看</strong>，編號會寫在禮物上。</p>
-    <p>先截圖留著。17:00–18:00 來抽禮物時要用這個編號，沒來領的禮物保留到 18:00。</p>
+    <p>先截圖留著。17:00–21:00 來抽禮物時要用這個編號，沒來領的禮物保留到 21:00。</p>
     ${s.phase === "收件" ? '<button type="button" class="link" id="more">用這支手機幫別人登記</button>' : ""}`;
   if ($("#more")) $("#more").onclick = () => give(true).catch(e => box("暫時連不上", e.message));
 }
@@ -117,8 +117,8 @@ function ticket(m, s){
 /* ---------- B：抽禮物 ---------- */
 async function draw(){
   const s = await call("status");
-  if (s.phase !== "抽獎") return box("抽禮物", {"結束":"今天的抽獎已在 18:00 結束，請洽服務台。", "非活動日":"抽獎在 12/25–27 每天 17:00–18:00。"}[s.phase] || "今天 17:00 開始抽禮物，18:00 結束。");
-  form({title:"抽禮物", intro:`12/${esc(s.day)} 場，18:00 結束。`, list:sorted(s).filter(b => s.joined.includes(b.id)), needNo:true, preset:mine(s), button:"抽獎",
+  if (s.phase !== "抽獎") return box("抽禮物", {"結束":"今天的抽獎已在 21:00 結束，請洽服務台。", "非活動日":"抽獎在 12/25–27 每天 17:00–21:00。"}[s.phase] || "今天 17:00 開始抽禮物，21:00 結束。");
+  form({title:"抽禮物", intro:`12/${esc(s.day)} 場，21:00 結束。`, list:sorted(s).filter(b => s.joined.includes(b.id)), needNo:true, preset:mine(s), button:"抽獎",
     submit: async (b, no) => {
       const r = await call("draw", {...ident(b), no});
       main.innerHTML = '<div class="wait"><img class="snail shuffle" src="snail.webp" alt=""><p>正在翻找你的禮物</p></div>';
